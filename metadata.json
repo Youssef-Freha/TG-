@@ -1,0 +1,6 @@
+{
+  "name": "Sakan TG - Client Portal",
+  "description": "A comprehensive project management portal for Sakan TG clients to track apartment finishing progress.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,72 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // -- LIBRARIES & UTILITIES --
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && getUserData().role == 'admin';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128;
+    }
+
+    // -- COLLECTION RULES --
+
+    // SYSTEM SETUP
+    match /system/{docId} {
+      allow read: if true;
+      allow write: if docId == 'setup' && !exists(/databases/$(database)/documents/system/setup);
+    }
+
+    // USERS
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      
+      // Allow specific admin email to bootstrap themselves
+      function isRequestedAdminEmail() {
+        return request.auth.token.email == 'yousseffreha232@gmail.com';
+      }
+
+      allow create: if isSignedIn() && (
+        isRequestedAdminEmail() ||
+        (!exists(/databases/$(database)/documents/system/setup)) || 
+        isAdmin()
+      );
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // PROJECTS
+    match /projects/{projectId} {
+      function isProjectOwner(data) {
+        return isSignedIn() && data.clientEmail == request.auth.token.email;
+      }
+
+      allow get: if isAdmin() || isProjectOwner(resource.data);
+      allow list: if isAdmin() || (isSignedIn() && resource.data.clientEmail == request.auth.token.email);
+      
+      allow create, update, delete: if isAdmin();
+
+      // PROJECTS SUB-COLLECTIONS (ITEMS)
+      match /items/{itemId} {
+        allow read: if isAdmin() || isProjectOwner(get(/databases/$(database)/documents/projects/$(projectId)).data);
+        allow write: if isAdmin();
+      }
+    }
+
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile identifying roles and project associations.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "client"] },
+        "name": { "type": "string" },
+        "projectId": { "type": "string", "description": "Associated project ID for clients." }
+      },
+      "required": ["uid", "email", "role", "name"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Information about an apartment finishing project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "clientName": { "type": "string" },
+        "clientEmail": { "type": "string" },
+        "buildingNumber": { "type": "string" },
+        "unitNumber": { "type": "string" },
+        "area": { "type": "string" },
+        "packageType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientName", "clientEmail", "buildingNumber", "unitNumber"]
+    },
+    "ProjectItem": {
+      "title": "Project Item",
+      "description": "A specific task or stage within a project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "status": { "type": "string", "enum": ["لم يبدأ بعد", "قيد التنفيذ", "تم بنجاح"] },
+        "expectedEndDate": { "type": "string" },
+        "actualEndDate": { "type": "string" },
+        "photos": { "type": "array", "items": { "type": "string" } },
+        "order": { "type": "number", "description": "Display order of the item." }
+      },
+      "required": ["name", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles and roles."
+    },
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Finishing projects."
+    },
+    "/projects/{projectId}/items/{itemId}": {
+      "schema": "ProjectItem",
+      "description": "Individual project items/milestones."
+    }
+  }
+}
